@@ -43,3 +43,21 @@ Stdlib only, no network, no API key, no wallet, no funds.
 Not another payment link / bill-split: payroll is recurring, high-trust, and
 privacy-sensitive for 65M+ Indonesian UMKM — and selective disclosure solves
 the real blocker (accountants need totals, staff must not see each other).
+
+## App website (static, local)
+Open `app/index.html` in any browser — same batch logic in JS (Pay Address
+CRC32 validation, Merkle root, leak check, tamper demo), no network calls.
+Verified: JS root == Python root for the demo batch
+(`79823276…c6c0f`), all 3 demo addresses CRC-valid.
+
+## CLI
+```bash
+python3 demo/cli.py examples/payroll-demo.csv --business "Toko Berkah" \
+    --period 2027-01 --budget 15000000 --receipt Budi
+```
+
+## Docs
+- `docs/ARCHITECTURE.md` — data flow + trust model
+- `docs/VIDEO-SCRIPT.md` — 75s pitch script, shot list, X post draft
+- `SUBMISSION.md` — HackQuest packet (4 required links + checklist)
+- License: MIT

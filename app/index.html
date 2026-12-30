@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GajiDiam — Private UMKM Payroll on AnomaPay</title>
+<style>
+:root{--bg:#0b1020;--card:#151b33;--ink:#eef1ff;--mut:#a7b0d6;--acc:#7c5cff;--ok:#2ee6a8;--bad:#ff6b81;--line:#2a335c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a1e6e,transparent),var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px 60px}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mut);font-size:13px}
+h1{font-size:clamp(34px,6vw,58px);margin:14px 0 8px;line-height:1.02}h1 span{color:var(--ok)}
+.sub{color:var(--mut);font-size:18px;max-width:760px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 6px;font-size:18px}.card p{color:var(--mut);line-height:1.5;margin:0 0 12px}
+pre{background:#0a0e1e;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-all;min-height:120px}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}th{color:var(--mut)}
+.note{border-left:4px solid var(--ok);padding:10px 14px;background:#101830;border-radius:8px;color:var(--mut);line-height:1.55;margin-top:18px}
+footer{color:var(--mut);margin-top:28px;font-size:14px;line-height:1.6}
+</style></head><body><div class="wrap">
+<span class="badge">BNB Chain Privacy Hackathon · AnomaPay track $10,000 · demo lokal, tanpa dana</span>
+<h1>Gaji karyawan tetap <span>diam</span>.<br>Pembukuan tetap jalan.</h1>
+<p class="sub">GajiDiam: payroll privat untuk UMKM Indonesia di atas AnomaPay. Publik hanya melihat headcount + Merkle root, akuntan melihat total, tiap karyawan memegang receipt selective-disclosure untuk gajinya sendiri.</p>
+<div>
+<button id="run">▶ Jalankan batch demo (3 karyawan)</button>
+<button class="ghost" id="tamper">Uji tamper: ubah gaji Budi</button>
+</div>
+<p id="status">Klik jalankan — semua dihitung di browser ini, tidak ada data yang dikirim ke mana pun.</p>
+
+<div class="grid">
+<section class="card"><h2>🌐 Publik / onchain</h2><p>Aman dibagikan: tanpa nama, tanpa nominal, tanpa pay address.</p><pre id="pub">—</pre><p id="leak"></p></section>
+<section class="card"><h2>🧾 Akuntan / pajak</h2><p>Total untuk pembukuan, tetap tanpa gaji per orang.</p><pre id="aud">—</pre></section>
+<section class="card"><h2>🔐 Receipt Budi</h2><p>Budi membuktikan gajinya masuk batch, tanpa melihat gaji rekan.</p><pre id="rec">—</pre><p id="ver"></p></section>
+</div>
+
+<section class="card" style="margin-top:16px"><h2>Siapa melihat apa?</h2>
+<table><tr><th>Audiens</th><th>Melihat</th><th>Tidak pernah melihat</th></tr>
+<tr><td>Publik</td><td>bisnis, periode, headcount, Merkle root</td><td>nama, nominal, pay address</td></tr>
+<tr><td>Akuntan</td><td>+ total payroll, headcount per peran</td><td>gaji per orang</td></tr>
+<tr><td>Karyawan</td><td>gaji sendiri + Merkle proof</td><td>gaji rekan</td></tr></table></section>
+
+<div class="note"><b>Batas jujur:</b> format Pay Address Anoma (135 byte, CRC32, Base64URL 180 char) divalidasi nyata di halaman ini. Transfer shielded mint→transfer→burn butuh kredensial backend/indexer Heliax — demo berhenti sebelum itu dan <b>tidak</b> mensimulasikan settlement sebagai nyata. Alamat demo deterministik, berlabel demo; produksi memakai <code>@anomaorg/anoma-app-sdk</code> keyring di browser, kunci tidak pernah diunggah.</div>
+<footer>GajiDiam · Stdlib Python core + halaman statis ini · Tanpa wallet, tanpa dana, tanpa API key · Deadline submit 16 Jan 2027 06:59 WIB</footer>
+</div>
+<script>
+"use strict";
+// Demo Pay Addresses: deterministic, real Anoma format (135B/CRC32/Base64URL), labelled demo.
+const EMPS=[
+ {name:"Sari",role:"kasir",amount:3500000,addr:"hCnqPaKRn3AWjAbAhRZCo2yM-qmI6CgK0pPhdQt5qmjL1QgXylYabfkQcSw6yZ-328nPwOzkrlAKiytawi_rYOGEZn0BTgR-V2q5TSnI3xpm-CuUK4GirpJkJEfwqQUsstTDICnIHn8OXR7J_i7vtt9DUGR-hZw8MOlUwHWE8odYIYt4JYPa"},
+ {name:"Budi",role:"gudang",amount:4200000,addr:"j9XTBnpHr4-N6DOJHGzvTC_wVlpgW59lmhyPRqEydIeCu8h7K1-rNICTgWVn6GoS1PPZ369uOy-dCBJSkaDB2kO6pAvbcQ0fzB_oeyTfx7JZC_-RYp_KtGvT4u4zfc4dvs_DrnBQfw0BhIQPnZQ6iLIL02YxCaJ2I6rvTU9TIEmps8QsZ_HG"},
+ {name:"Ani",role:"supervisor",amount:5000000,addr:"ohhXKF9wyBQ4nalDP7iv3Nc-dexLTcLt6IKk1dcDG3TBfzeA6POmjxicuve6gEhBFy-6Z93DtQzmpYwK-_ZQSzvtwfH94QWgS_gGbpsziaV5rz2pAbIpOHujR60iOKjwfyTOHWvDeytDK2N04QUYgtuSrQ2KNFXUbOy8wRNfV4phAilRGxsA"}];
+const PERIOD="2027-01", SALT="demo-salt", BIZ="Toko Berkah (UMKM demo)";
+const $=id=>document.getElementById(id);
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function crc32(bytes){let c,t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}
+ let crc=0xFFFFFFFF;for(const b of bytes)crc=t[(crc^b)&255]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0;}
+function validAddr(a){try{const raw=Uint8Array.from(atob(a.replace(/-/g,"+").replace(/_/g,"/")),ch=>ch.charCodeAt(0));
+ if(raw.length!==135)return false;const body=raw.slice(0,131);
+ const crc=(raw[131]<<24|raw[132]<<16|raw[133]<<8|raw[134])>>>0;return crc32(body)===crc;}catch(e){return false;}}
+async function root(leaves){let lvl=[...leaves];while(lvl.length>1){if(lvl.length%2)lvl.push(lvl[lvl.length-1]);
+ const nxt=[];for(let i=0;i<lvl.length;i+=2)nxt.push(await sha(lvl[i]+lvl[i+1]));lvl=nxt;}return lvl[0];}
+async function proof(leaves,idx){const p=[];let lvl=[...leaves],i=idx;
+ while(lvl.length>1){if(lvl.length%2)lvl.push(lvl[lvl.length-1]);
+  p.push({sibling:lvl[i^1],side:i%2===0?"right":"left"});
+  const nxt=[];for(let j=0;j<lvl.length;j+=2)nxt.push(await sha(lvl[j]+lvl[j+1]));lvl=nxt;i=Math.floor(i/2);}return p;}
+async function leaf(e){return sha(`${PERIOD}|${e.name}|${e.addr}|${e.amount}|${SALT}`);}
+let state=null;
+async function run(tamper){
+ const emps=EMPS.map(e=>({...e}));
+ if(!emps.every(e=>validAddr(e.addr))){$("status").innerHTML='<span class="bad">Pay Address tidak valid</span>';return;}
+ const leaves=[];for(const e of emps)leaves.push(await leaf(e));
+ const r=await root(leaves), total=emps.reduce((s,e)=>s+e.amount,0);
+ const pub={business:BIZ,period:PERIOD,headcount:emps.length,merkle_root:r,currency:"IDR",
+  note:"Individual salaries hidden. Verify via selective-disclosure receipt."};
+ const byRole={};emps.forEach(e=>byRole[e.role]=(byRole[e.role]||0)+1);
+ $("pub").textContent=JSON.stringify(pub,null,2);
+ const blob=JSON.stringify(pub);
+ const leaks=emps.filter(e=>blob.includes(e.name)||blob.includes(e.addr)||blob.includes(String(e.amount)));
+ $("leak").innerHTML=leaks.length?'<span class="bad">LEAK: '+leaks.length+'</span>':'<span class="ok">✓ Leak check clean</span> — nama/nominal/alamat tidak ada di export publik.';
+ $("aud").textContent=JSON.stringify({...pub,total_idr:total,headcount_by_role:byRole,
+  disclosure:"total+headcount only; per-employee amounts withheld"},null,2);
+ const budi={...emps[1]}; if(tamper)budi.amount=99000000;
+ const bl=await leaf(budi), pr=await proof(leaves,1);
+ let cur=bl;for(const p of pr)cur=await sha(p.side==="right"?cur+p.sibling:p.sibling+cur);
+ const ok=cur===r && bl===leaves[1];
+ $("rec").textContent=JSON.stringify({business:BIZ,period:PERIOD,employee:"Budi",amount_idr:budi.amount,
+  leaf:bl,merkle_root:r,proof_steps:pr.length},null,2);
+ $("ver").innerHTML=ok?'<span class="ok">✓ Receipt verifies</span> terhadap root publik.'
+  :'<span class="bad">✗ Receipt GAGAL</span> — nominal diubah, proof tidak cocok root.';
+ $("status").innerHTML=tamper?'Tamper terdeteksi: gaji diubah → verifikasi gagal. Itulah gunanya commitment.'
+  :'<span class="ok">Batch selesai.</span> Total Rp'+total.toLocaleString("id-ID")+' hanya di pack akuntan.';
+ state={root:r};
+}
+$("run").onclick=()=>run(false);
+$("tamper").onclick=()=>run(true);
+</script></body></html>

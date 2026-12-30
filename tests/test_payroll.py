@@ -43,3 +43,28 @@ class T(unittest.TestCase):
         with self.assertRaises(PayrollError): Employee("X", demo_pay_address("x"), 0).validate()
 
 if __name__ == "__main__": unittest.main()
+
+class T2(unittest.TestCase):
+    def test_single_employee(self):
+        b = PayrollBatch("Toko", "2027-01", sample()[:1], salt="s")
+        self.assertTrue(verify_receipt(b.receipt("Sari")))
+    def test_odd_and_even_counts(self):
+        for n in (2, 3, 4, 5):
+            emps = [Employee(f"E{i}", demo_pay_address(f"e{i}"), 1_000_000 + i) for i in range(n)]
+            b = PayrollBatch("Toko", "2027-01", emps, salt="s")
+            for e in emps: self.assertTrue(verify_receipt(b.receipt(e.name)))
+    def test_period_binding(self):
+        r = PayrollBatch("Toko", "2027-01", sample(), salt="s").receipt("Budi")
+        r2 = dict(r, period="2027-02"); self.assertFalse(verify_receipt(r2))
+    def test_budget_exact_ok_over_fails(self):
+        PayrollBatch("Toko", "2027-01", sample(), budget_idr=12_700_000, salt="s")
+        with self.assertRaises(PayrollError):
+            PayrollBatch("Toko", "2027-01", sample(), budget_idr=12_699_999, salt="s")
+    def test_leak_check_catches_leak(self):
+        b = PayrollBatch("Toko", "2027-01", sample(), salt="s")
+        bad = {**b.public_summary(), "note": "Budi 4200000"}
+        self.assertTrue(leak_check(bad, sample()))
+    def test_csv_indonesian_amount(self):
+        e = sample()[0]
+        csv = f"name,pay_address,amount_idr,role\nSari,{e.pay_address},3.500.000,kasir"
+        self.assertEqual(parse_csv(csv)[0].amount_idr, 3_500_000)
