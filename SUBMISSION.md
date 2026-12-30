@@ -1,9 +1,8 @@
-# Submission packet — GajiDiam (belum daftar/publish/submit)
+# Submission packet — GajiDiam (repo+app live, belum daftar HackQuest/submit)
 
 - Track: AnomaPay $10.000, BNB Privacy Hackathon, deadline 16 Jan 2027 06:59 WIB
 - Daftar: https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon (langkah Almuk)
-- Wajib 4 link: codebase (publish repo, approval) · app website (deploy
-  `app/index.html` statis, approval) · X post @almuktahiji (draft di
+- Wajib 4 link: codebase https://github.com/irohalmuk-jpg/gajidiam · app website https://irohalmuk-jpg.github.io/gajidiam/ · X post @almuktahiji (draft di
   `docs/VIDEO-SCRIPT.md`) · video pitch (script 75 detik siap rekam)
 
 ## Judul + deskripsi copy-ready
@@ -27,6 +26,6 @@ it — nothing is simulated as real. Roadmap: in-browser SDK keyring
 4. `python3 demo/cli.py examples/payroll-demo.csv --receipt Budi`
 
 ## Checklist sebelum submit (semua butuh approval Almuk)
-- [ ] Publish repo publik (MIT)  - [ ] Daftar HackQuest
-- [ ] Deploy app website statis  - [ ] Rekam + upload video pitch
+- [x] Publish repo publik (MIT)  - [ ] Daftar HackQuest
+- [x] Deploy app website statis  - [ ] Rekam + upload video pitch
 - [ ] X post dari @almuktahiji  - [ ] Cek terms payout/KYC HackQuest

@@ -44,8 +44,10 @@ Not another payment link / bill-split: payroll is recurring, high-trust, and
 privacy-sensitive for 65M+ Indonesian UMKM — and selective disclosure solves
 the real blocker (accountants need totals, staff must not see each other).
 
-## App website (static, local)
-Open `app/index.html` in any browser — same batch logic in JS (Pay Address
+## App website
+Live: https://irohalmuk-jpg.github.io/gajidiam/
+
+Or open `app/index.html` locally in any browser — same batch logic in JS (Pay Address
 CRC32 validation, Merkle root, leak check, tamper demo), no network calls.
 Verified: JS root == Python root for the demo batch
 (`79823276…c6c0f`), all 3 demo addresses CRC-valid.
